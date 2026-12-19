@@ -12,14 +12,15 @@ def set_options_from_slot_data(world: "HammerwatchWorld"):
         for option in options.client_required_options:
             getattr(world.options, option).value = world.ut_re_gen_passthrough[option]
 
-def get_tracker_world(world: "HammerwatchWorld"):
-    tracker_world = default_tracker_world.copy()
-    # Castle maps are already in the default tracker world
-    if world.campaign == Campaign.Temple:
+def set_tracker_world(world: "HammerwatchWorld", campaign: Campaign):
+    if campaign == Campaign.Castle:
+        world.tracker_world["map_page_maps"] = "maps/maps.json"
+        world.tracker_world["map_page_locations"] = "locations/castle_locations.json"
+        world.tracker_world["map_page_index"] = get_map_page_index_castle
+    elif campaign == Campaign.Temple:
         world.tracker_world["map_page_maps"] = "maps/maps_temple.json"
         world.tracker_world["map_page_locations"] = "locations/temple_locations.json"
         world.tracker_world["map_page_index"] = get_map_page_index_temple
-    return tracker_world
 
 def get_map_page_index_castle(level_id: str) -> int:
     return map_page_indices_castle[level_id] if level_id in map_page_indices_castle else 0

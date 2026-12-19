@@ -48,7 +48,7 @@ class HammerwatchWorld(World):
     topology_present: bool = True
     remote_start_inventory: bool = True
 
-    apworld_version = "4.1.4"
+    apworld_version = "4.1.5"
     hw_client_version = "2.0"
 
     web = HammerwatchWeb()
@@ -96,9 +96,6 @@ class HammerwatchWorld(World):
         tracker.set_options_from_slot_data(self)
 
         self.campaign = get_campaign(self)
-
-        # Get the tracker world for our world
-        self.tracker_world = tracker.get_tracker_world(self)
 
         # Validate act specific keys option
         if self.campaign == Campaign.Temple and self.options.key_mode == self.options.key_mode.option_act_specific:
@@ -638,7 +635,9 @@ class HammerwatchWorld(World):
                 spoiler_handle.write(f"\n{loc}: {shop.shop_type.name} Shop")
 
     def interpret_slot_data(self, slot_data: dict[str, Any]):
-        # self.gate_types = slot_data["Gate Types"]
+        # Set the tracker world based on the campaign stored in slot data
+        tracker.set_tracker_world(self, Campaign(slot_data[option_names.goal] // 10))
+
         return {"Gate Types": {int(gate_index): key_type for gate_index, key_type in slot_data["Gate Types"].items()},
                 "Random Locations": slot_data["Random Locations"],
                 "Shop Locations": slot_data["Shop Locations"],
